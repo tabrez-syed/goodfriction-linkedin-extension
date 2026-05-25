@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Friction — Pagination Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f4f2ee;
+    min-height: 100vh;
+    color: #191919;
+  }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    height: 52px;
+    background: #1b1f23;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .nav-logo { color: white; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+
+  .feed {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 16px 0 80px;
+  }
+
+  /* Feed posts */
+  .post {
+    background: white;
+    border-radius: 8px;
+    padding: 16px 20px 14px;
+    margin: 0 0 8px;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .post-head { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; }
+  .avatar-1 { background: linear-gradient(135deg, #b8c9c3, #8fa89e); }
+  .avatar-2 { background: linear-gradient(135deg, #c9bfb8, #a8998f); }
+  .avatar-3 { background: linear-gradient(135deg, #b8bdc9, #8f95a8); }
+  .avatar-4 { background: linear-gradient(135deg, #c9c3b8, #a89e8f); }
+  .avatar-5 { background: linear-gradient(135deg, #c3b8c9, #9e8fa8); }
+  .name { height: 13px; border-radius: 3px; background: #d4d0cc; margin-bottom: 5px; }
+  .meta { height: 10px; border-radius: 3px; background: #e4e1dc; }
+  .body-lines { display: flex; flex-direction: column; gap: 7px; }
+  .line { height: 11px; background: #eae7e3; border-radius: 3px; }
+  .post-actions {
+    display: flex; gap: 4px; margin-top: 14px;
+    padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .action-btn { flex: 1; height: 32px; background: transparent; border: none; }
+  .action-btn .pill { display: block; height: 10px; width: 52px; margin: 0 auto; background: #d4d0cc; border-radius: 3px; }
+
+  /* Timer widget */
+  .timer {
+    position: fixed; bottom: 20px; right: 20px; z-index: 99;
+    background: rgba(0,0,0,0.85); color: white;
+    padding: 10px 18px; border-radius: 8px;
+    font-size: 17px; font-weight: 600; letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+  /* ═══════════════════════════════════════
+     PAGE BREAK
+     ═══════════════════════════════════════ */
+
+  .page-break {
+    margin: 6px 0;
+    padding: 44px 24px 40px;
+    text-align: center;
+    background: #eef2ec;
+    border-radius: 8px;
+    border: 1px solid #cad5cc;
+  }
+
+  /* Pagination row — the old-school numbers */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .pg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #4f6566;
+    transition: opacity 200ms;
+    flex-shrink: 0;
+  }
+
+  .pg.visited {
+    color: #6d8f7d;
+    cursor: default;
+  }
+
+  .pg.current {
+    background: #173130;
+    color: #f0f7ef;
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 8px rgba(23, 49, 48, 0.22);
+  }
+
+  .pg.future {
+    color: #6d8f7d;
+  }
+
+  .pg.dots {
+    width: auto;
+    padding: 0 2px;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: #cad5cc;
+  }
+
+  /* Time display */
+  .page-break-time {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: #102025;
+    letter-spacing: -0.012em;
+    margin-bottom: 2px;
+  }
+
+  .page-break-on {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1rem;
+    color: #4f6566;
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+
+  /* Quote */
+  .page-break-quote {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #4f6566;
+    font-style: italic;
+    max-width: 340px;
+    margin: 0 auto 6px;
+  }
+  .page-break-attribution {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.76rem;
+    color: #6d8f7d;
+    margin-bottom: 28px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Buttons */
+  .page-break-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .page-break-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 30px;
+    background: #173130;
+    color: #f0f7ef;
+    border: none;
+    border-radius: 999px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 200ms, transform 150ms;
+    letter-spacing: 0.01em;
+    min-width: 180px;
+    justify-content: center;
+  }
+  .page-break-next:hover { background: #365754; transform: scale(1.02); }
+  .page-break-next:active { transform: scale(0.97); }
+
+  .page-break-close {
+    background: none;
+    border: none;
+    color: #6d8f7d;
+    font-size: 0.84rem;
+    cursor: pointer;
+    padding: 4px 10px;
+    transition: color 200ms;
+  }
+  .page-break-close:hover { color: #365754; }
+
+  /* Loading bar */
+  .page-break-loading {
+    width: 180px; height: 3px;
+    background: #cad5cc; border-radius: 2px;
+    margin: 16px auto 0; overflow: hidden;
+    opacity: 0; transition: opacity 300ms;
+  }
+  .page-break-loading.active { opacity: 1; }
+  .page-break-loading .fill {
+    height: 100%; width: 0%;
+    background: #173130; border-radius: 2px;
+    transition: width 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .page-break-loading .fill.go { width: 100%; }
+
+  /* Loading state hides buttons */
+  .page-break.loading .page-break-next,
+  .page-break.loading .page-break-close { opacity: 0; pointer-events: none; transition: opacity 200ms; }
+  .page-break.loading .page-break-quote,
+  .page-break.loading .page-break-attribution { opacity: 0.4; transition: opacity 200ms; }
+
+  /* Page sections */
+  .page-section {
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 500ms ease, transform 500ms ease;
+    pointer-events: none;
+    max-height: 0;
+    overflow: hidden;
+  }
+  .page-section.visible {
+    opacity: 1; transform: translateY(0);
+    pointer-events: auto;
+    max-height: none;
+    overflow: visible;
+  }
+</style>
+</head>
+<body>
+
+<div class="nav"><span class="nav-logo">LinkedIn</span></div>
+
+<div class="feed" id="feed">
+
+  <!-- PAGE 1 -->
+  <div class="post"><div class="post-head"><div class="avatar avatar-1"></div><div><div class="name" style="width:150px"></div><div class="meta" style="width:110px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:88%"></div><div class="line" style="width:74%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+  <div class="post"><div class="post-head"><div class="avatar avatar-2"></div><div><div class="name" style="width:130px"></div><div class="meta" style="width:95px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:92%"></div><div class="line" style="width:100%"></div><div class="line" style="width:65%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+  <div class="post"><div class="post-head"><div class="avatar avatar-3"></div><div><div class="name" style="width:165px"></div><div class="meta" style="width:120px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:80%"></div><div class="line" style="width:90%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+  <div class="post"><div class="post-head"><div class="avatar avatar-4"></div><div><div class="name" style="width:140px"></div><div class="meta" style="width:100px"></div></div></div><div class="body-lines"><div class="line" style="width:95%"></div><div class="line" style="width:100%"></div><div class="line" style="width:72%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+  <div class="post"><div class="post-head"><div class="avatar avatar-5"></div><div><div class="name" style="width:155px"></div><div class="meta" style="width:105px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:85%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+
+  <!-- BREAK → PAGE 2 -->
+  <div class="page-break" id="break-1"></div>
+
+  <!-- PAGE 2 -->
+  <div class="page-section" id="page-2">
+    <div class="post"><div class="post-head"><div class="avatar avatar-3"></div><div><div class="name" style="width:145px"></div><div class="meta" style="width:108px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:78%"></div><div class="line" style="width:92%"></div><div class="line" style="width:60%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-1"></div><div><div class="name" style="width:160px"></div><div class="meta" style="width:115px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:90%"></div><div class="line" style="width:82%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-4"></div><div><div class="name" style="width:135px"></div><div class="meta" style="width:98px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:95%"></div><div class="line" style="width:70%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-2"></div><div><div class="name" style="width:150px"></div><div class="meta" style="width:112px"></div></div></div><div class="body-lines"><div class="line" style="width:88%"></div><div class="line" style="width:100%"></div><div class="line" style="width:76%"></div><div class="line" style="width:92%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-5"></div><div><div class="name" style="width:140px"></div><div class="meta" style="width:102px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:84%"></div><div class="line" style="width:68%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+
+    <!-- BREAK → PAGE 3 -->
+    <div class="page-break" id="break-2"></div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page-section" id="page-3">
+    <div class="post"><div class="post-head"><div class="avatar avatar-2"></div><div><div class="name" style="width:158px"></div><div class="meta" style="width:110px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:90%"></div><div class="line" style="width:75%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-4"></div><div><div class="name" style="width:142px"></div><div class="meta" style="width:100px"></div></div></div><div class="body-lines"><div class="line" style="width:95%"></div><div class="line" style="width:100%"></div><div class="line" style="width:88%"></div><div class="line" style="width:62%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-1"></div><div><div class="name" style="width:148px"></div><div class="meta" style="width:106px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:82%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-3"></div><div><div class="name" style="width:152px"></div><div class="meta" style="width:104px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:86%"></div><div class="line" style="width:94%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+
+    <!-- BREAK → PAGE 4 -->
+    <div class="page-break" id="break-3"></div>
+  </div>
+
+  <!-- PAGE 4 -->
+  <div class="page-section" id="page-4">
+    <div class="post"><div class="post-head"><div class="avatar avatar-5"></div><div><div class="name" style="width:138px"></div><div class="meta" style="width:96px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:72%"></div><div class="line" style="width:88%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-1"></div><div><div class="name" style="width:155px"></div><div class="meta" style="width:108px"></div></div></div><div class="body-lines"><div class="line" style="width:92%"></div><div class="line" style="width:100%"></div><div class="line" style="width:80%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-3"></div><div><div class="name" style="width:145px"></div><div class="meta" style="width:102px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:90%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+
+    <!-- BREAK → PAGE 5 -->
+    <div class="page-break" id="break-4"></div>
+  </div>
+
+  <!-- PAGE 5 -->
+  <div class="page-section" id="page-5">
+    <div class="post"><div class="post-head"><div class="avatar avatar-4"></div><div><div class="name" style="width:162px"></div><div class="meta" style="width:114px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:78%"></div><div class="line" style="width:94%"></div><div class="line" style="width:66%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+    <div class="post"><div class="post-head"><div class="avatar avatar-2"></div><div><div class="name" style="width:140px"></div><div class="meta" style="width:98px"></div></div></div><div class="body-lines"><div class="line" style="width:100%"></div><div class="line" style="width:85%"></div></div><div class="post-actions"><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div><div class="action-btn"><span class="pill"></span></div></div></div>
+  </div>
+
+</div>
+
+<div class="timer" id="timer">00:03:12</div>
+
+<script>
+const QUOTES = [
+  { text: "How we spend our days is, of course, how we spend our lives.", attr: "Annie Dillard" },
+  { text: "Attention is the rarest and purest form of generosity.", attr: "Simone Weil" },
+  { text: "The price of anything is the amount of life you exchange for it.", attr: "Thoreau" },
+  { text: "Almost everything will work again if you unplug it for a few minutes. Including you.", attr: "Anne Lamott" },
+  { text: "Tell me, what is it you plan to do with your one wild and precious life?", attr: "Mary Oliver" },
+  { text: "We do not ride on the railroad; it rides upon us.", attr: "Thoreau" },
+  { text: "The ability to simplify means to eliminate the unnecessary so that the necessary may speak.", attr: "Hans Hofmann" },
+  { text: "Your mind is for having ideas, not holding them.", attr: "David Allen" },
+];
+
+const TIMES = ["3 minutes", "7 minutes", "14 minutes", "23 minutes"];
+
+function buildPaginationRow(currentPage, totalVisible) {
+  let html = '';
+
+  for (let i = 1; i <= totalVisible; i++) {
+    if (i < currentPage) {
+      html += `<span class="pg visited">${i}</span>`;
+    } else if (i === currentPage) {
+      html += `<span class="pg current">${i}</span>`;
+    } else {
+      // Future pages fade out progressively
+      const distance = i - currentPage;
+      const opacity = Math.max(0.12, 0.7 - (distance * 0.09));
+      html += `<span class="pg future" style="opacity:${opacity}">${i}</span>`;
+    }
+  }
+
+  // Trailing dots — the infinity
+  html += `<span class="pg dots" style="opacity:0.18">···</span>`;
+
+  return html;
+}
+
+function renderBreak(id, pageNum, breakIndex) {
+  const el = document.getElementById(id);
+  const quote = QUOTES[breakIndex % QUOTES.length];
+  const time = TIMES[Math.min(breakIndex, TIMES.length - 1)];
+
+  // Show more future pages as you go deeper — the infinity becomes more apparent
+  const visiblePages = Math.min(6 + pageNum * 2, 18);
+
+  el.innerHTML = `
+    <div class="pagination">
+      ${buildPaginationRow(pageNum, visiblePages)}
+    </div>
+    <div class="page-break-time">${time}</div>
+    <div class="page-break-on">on LinkedIn</div>
+    <div class="page-break-quote">"${quote.text}"</div>
+    <div class="page-break-attribution">— ${quote.attr}</div>
+    <div class="page-break-actions">
+      <button class="page-break-next" onclick="loadNextPage(this, ${breakIndex})">Next page</button>
+      <button class="page-break-close">close the tab</button>
+    </div>
+    <div class="page-break-loading"><div class="fill"></div></div>
+  `;
+}
+
+// Render all breaks
+renderBreak('break-1', 2, 0);
+renderBreak('break-2', 3, 1);
+renderBreak('break-3', 4, 2);
+renderBreak('break-4', 5, 3);
+
+function loadNextPage(btn, breakIndex) {
+  const pageBreak = btn.closest('.page-break');
+  const loader = pageBreak.querySelector('.page-break-loading');
+  const fill = loader.querySelector('.fill');
+
+  pageBreak.classList.add('loading');
+  loader.classList.add('active');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      fill.classList.add('go');
+    });
+  });
+
+  setTimeout(() => {
+    const nextPage = document.getElementById(`page-${breakIndex + 2}`);
+    if (nextPage) {
+      nextPage.classList.add('visible');
+      setTimeout(() => {
+        nextPage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+    loader.classList.remove('active');
+  }, 1800);
+}
+
+// Ticking timer
+let seconds = 192;
+setInterval(() => {
+  seconds++;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  document.getElementById('timer').textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}, 1000);
+</script>
+
+</body>
+</html>

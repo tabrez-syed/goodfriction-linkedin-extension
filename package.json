@@ -1,0 +1,23 @@
+{
+  "name": "goodfriction-linkedin",
+  "version": "0.2.1",
+  "description": "Platform-native friction for LinkedIn — pause-gate prompt at end of feed plus an in-page session timer",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "compile": "wxt prepare && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.42",
+    "@types/node": "^25.9.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.6",
+    "wxt": "latest"
+  }
+}
