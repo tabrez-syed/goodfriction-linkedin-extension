@@ -2,6 +2,10 @@
 
 **LinkedIn wants more of your time than you want to give.**
 
+<p align="center">
+  <img src="docs/images/hero.png" alt="Good Friction — pagination, returned to LinkedIn" width="720">
+</p>
+
 Good Friction puts the bottom of the page back. A small counter shows how long you've been on the feed. When you hit the end of a page, one prompt asks whether to keep going. Yes loads the next page. No closes the moment.
 
 A nudge, not a blocker.
@@ -10,8 +14,17 @@ A nudge, not a blocker.
 
 Two features. Nothing else.
 
-- **Session timer** — a small widget shows how long the current LinkedIn session has been running. Seeing the number is the point.
-- **End-of-page pause-gate** — when you reach the end of the feed, a prompt asks if you want to keep going. It names how long you've been here. Yes loads the next page; no closes the moment.
+**End-of-page pause-gate** — when you reach the end of the feed, a prompt asks if you want to keep going. It names how long you've been here. Yes loads the next page; no closes the moment.
+
+<p align="center">
+  <img src="docs/images/pause-gate.png" alt="The pause-gate prompt at the end of the LinkedIn feed" width="720">
+</p>
+
+**Session timer** — a small widget shows how long the current LinkedIn session has been running. Seeing the number is the point.
+
+<p align="center">
+  <img src="docs/images/counter.png" alt="The session timer widget on LinkedIn" width="720">
+</p>
 
 No history, no stats dashboard, no streaks, no nudge registry, no grayscale mode, no video-blocking. LinkedIn's own autoplay toggle handles autoplay; the onboarding deep-links to it rather than reimplementing.
 
